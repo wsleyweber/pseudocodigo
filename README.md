@@ -207,6 +207,9 @@ M[2][3] <- NOTAS[1] * 2;                   # também vale M[2, 3]
 * As posições começam em **1**.
 * O tamanho deve ser fixo: um número ou uma `CONSTANTE` (nunca uma variável).
 * Ler uma posição que nunca recebeu valor, ou usar um índice fora dos limites, é erro de execução.
+* Para evitar consumo excessivo de memória, o total de posições alocadas em vetores/matrizes simultaneamente é limitado a **5 milhões** por execução.
+
+O código-fonte do algoritmo também tem limite de **1 milhão de caracteres**.
 
 ### Constantes
 

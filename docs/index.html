@@ -497,6 +497,12 @@ kbd {
 
   function atualizarEditor() {
     var texto = el.editor.value;
+    if (texto.length > P.MAX_FONTE) {
+      el.camada.textContent = 'Arquivo grande demais para realce. Limite: ' + P.MAX_FONTE.toLocaleString('pt-BR') + ' caracteres.';
+      el.numeros.textContent = '';
+      sincronizarRolagem();
+      return;
+    }
     var qtd = texto.split('\n').length;
     var marca = '';
     if (linhaComErro && linhaComErro <= qtd) {
@@ -730,6 +736,12 @@ kbd {
   function executar() {
     if (execucao) return;
     var fonte = el.editor.value.replace(/^\uFEFF/, '');
+    if (fonte.length > P.MAX_FONTE) {
+      limparSaida();
+      mostrarErro(new P.PseudoError('Erro de limite', 'O algoritmo excede o limite de ' + P.MAX_FONTE.toLocaleString('pt-BR') + ' caracteres.'), fonte);
+      definirEstado('erro');
+      return;
+    }
     var controlador = new AbortController();
     var estado = { cortado: false };
     execucao = { controlador: controlador };
@@ -774,6 +786,11 @@ kbd {
     var fonte = el.editor.value.replace(/^\uFEFF/, '');
     limparSaida();
     marcarErro(null);
+    if (fonte.length > P.MAX_FONTE) {
+      mostrarErro(new P.PseudoError('Erro de limite', 'O algoritmo excede o limite de ' + P.MAX_FONTE.toLocaleString('pt-BR') + ' caracteres.'), fonte);
+      definirEstado('erro');
+      return;
+    }
     try {
       var avisos = P.compilar(fonte).avisos || [];
       avisos.forEach(function (a) { acrescentar(P.formatarErro(a, fonte) + '\n\n', 'a'); });

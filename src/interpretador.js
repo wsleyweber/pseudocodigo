@@ -37,6 +37,8 @@ class Interpretador {
     this.sinal = opcoes.sinal;
     this.iteracoes = 0;
     this.profundidade = 0;
+    this.celulasAlocadas = 0;
+    this.celulasPorFrame = new WeakMap();
     this.globais = new Map();
     this.frame = this.globais;
     this.subprogramas = new Map((programa.funcoes || []).map((f) => [f.nome, f]));
@@ -71,6 +73,12 @@ class Interpretador {
       });
       const total = dims.reduce((a, b) => a * b, 1);
       if (total > MAX_CELULAS) throw this.erro(`Vetor/matriz grande demais (${total} posições; o máximo é ${MAX_CELULAS}).`, d.nomes[0]);
+      const totalDeclaracao = total * d.nomes.length;
+      if (this.celulasAlocadas + totalDeclaracao > MAX_CELULAS) {
+        throw this.erro(`O programa tentou alocar mais de ${MAX_CELULAS} posições em vetores/matrizes.`, d.nomes[0]);
+      }
+      this.celulasAlocadas += totalDeclaracao;
+      this.celulasPorFrame.set(mapa, (this.celulasPorFrame.get(mapa) || 0) + totalDeclaracao);
       for (const n of d.nomes) {
         mapa.set(n.nome, { tipo: d.tipo, raw: n.raw, rank: d.rank, dims, dados: new Array(total), ehArray: true, inicializada: true });
       }
@@ -278,6 +286,8 @@ class Interpretador {
     } finally {
       this.frame = anterior;
       this.profundidade--;
+      this.celulasAlocadas -= this.celulasPorFrame.get(novo) || 0;
+      this.celulasPorFrame.delete(novo);
     }
   }
 

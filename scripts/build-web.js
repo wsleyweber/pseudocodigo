@@ -77,6 +77,7 @@ var palavras = requerer('./palavras');
 globalThis.Pseudo = {
   compilar: indice.compilar,
   executar: indice.executar,
+  MAX_FONTE: indice.MAX_FONTE,
   PseudoError: indice.PseudoError,
   formatarErro: indice.formatarErro,
   palavras: {

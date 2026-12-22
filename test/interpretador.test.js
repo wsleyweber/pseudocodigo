@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { executar, PseudoError, formatarErro } = require('../src');
+const { executar, compilar, MAX_FONTE, PseudoError, formatarErro } = require('../src');
 
 test('formatarErro escapa controles de terminal vindos da mensagem e do código', () => {
   const erro = new PseudoError('Erro \u001b', 'entrada \u0007', 1, 2);
@@ -215,6 +215,33 @@ test('limite de iterações detecta laço infinito', async () => {
   const src = prog('DECLARE I : INTEIRO;', 'I <- 1; ENQUANTO(I > 0) FACA I <- 1; FIMENQUANTO');
   const e = await falha(src, [], { maxIteracoes: 1000 });
   assert.match(e.message, /laço infinito/);
+});
+
+test('limite acumulado de células impede múltiplos vetores acima do orçamento', async () => {
+  const src = prog('DECLARE A, B : VETOR[2600000] DE INTEIRO;', 'ESCREVA("não deve executar");');
+  const e = await falha(src);
+  assert.match(e.message, /mais de 5000000 posições/);
+});
+
+test('vetores locais liberam orçamento ao retornar de procedimento', async () => {
+  const src = `ALGORITMO T:
+PROCEDIMENTO P()
+    DECLARE V : VETOR[3000000] DE INTEIRO;
+INICIO
+    V[1] <- 1;
+FIMPROCEDIMENTO
+INICIO
+    P(); P(); ESCREVA("ok");
+FIMALGORITMO`;
+  assert.strictEqual(await rodar(src), 'ok\n');
+});
+
+test('compilar rejeita fonte acima do limite antes de tokenizar', () => {
+  assert.throws(() => compilar(' '.repeat(MAX_FONTE + 1)), (e) => {
+    assert.ok(e instanceof PseudoError);
+    assert.match(e.message, /grande demais/);
+    return true;
+  });
 });
 
 test('LEIA sem entrada disponível gera erro claro', async () => {
